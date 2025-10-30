@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>HydroLife Mobile (Fix)</title>
+<style>
+  :root{ --green:#1f7a4f; --greenDark:#0e3e29; }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:linear-gradient(180deg, var(--greenDark), var(--green)); color:#fff; overflow:hidden; }
+  .screen{ position:absolute; inset:0; padding:16px 16px 76px; overflow-y:auto; }
+  .hidden{ display:none; }
+  .topbar{ display:flex; align-items:center; gap:10px; padding:10px 0 14px; background:linear-gradient(180deg, rgba(14,62,41,.9), rgba(14,62,41,0)); }
+  .btn-back{ border:none; border-radius:10px; padding:8px 10px; font-weight:700; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
+  .back-hidden{ visibility:hidden; }
+  .hero-img{ width:100%; border-radius:18px; margin:10px 0 14px;
+    -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0));
+            mask-image:linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0)); }
+  input{ width:100%; padding:14px; border:none; border-radius:12px; margin:8px 0; font-size:16px; outline:none; }
+  input:focus{ box-shadow:0 0 0 2px #a8e6cf; }
+  .btn{ width:100%; padding:14px; border:none; border-radius:12px; font-weight:800; font-size:16px; background:#fff; color:var(--greenDark); cursor:pointer; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .tile{ background:rgba(255,255,255,.16); border-radius:16px; padding:18px; text-align:center; cursor:pointer; font-weight:700; }
+  .card{ background:rgba(255,255,255,.12); border-radius:16px; padding:14px; margin:10px 0; }
+  .item{ display:flex; gap:12px; align-items:center; background:#fff; color:#111; border-radius:14px; padding:10px; }
+  .thumb{ font-size:30px } .actions{ display:flex; gap:8px; margin-top:6px }
+  .btn-sm{ padding:8px 10px; border-radius:8px; border:none; cursor:pointer; font-weight:700; }
+  .btn-outline{ background:transparent; border:2px solid var(--green); color:var(--green) }
+  .toolbar{ position:fixed; left:0; right:0; bottom:0; padding:10px 14px; background:rgba(0,0,0,.28);
+    display:flex; gap:10px; backdrop-filter:blur(6px) saturate(120%); }
+  .toolbar.hidden-toolbar{ display:none; }
+  .btn-nav{ flex:1; padding:12px; border:none; border-radius:12px; font-weight:800; cursor:pointer; }
+  .ghost{ background:transparent; border:2px solid #fff; color:#fff; }
+  .disabled{ opacity:.45; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="screen" id="login">
+  <div class="topbar">
+    <button class="btn-back back-hidden">← Kembali</button>
+    <h3>Login</h3>
+  </div>
+  <h1 style="position:center ;">HydroLife</h1>
+  <p>Aplikasi hidroponik pintar.</p>
+  <img class="hero-img" src="logohydo.jpg" alt="Hidroponik" />
+  <input id="username" type="text" placeholder="Username" autocomplete="off" />
+  <input id="password" type="password" placeholder="Password" autocomplete="off" />
+  <button class="btn" onclick="login()">Masuk</button>
+</section>
+
+<!-- HOME -->
+<section class="screen hidden" id="home">
+  <div class="topbar">
+    <button class="btn-back" onclick="back()">← Kembali</button>
+    <h3>Beranda</h3>
+  </div>
+  <h2 id="hello">Selamat datang 👋</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div class="tile" onclick="goTo('map')">🗺️<br/>Peta</div>
+    <div class="tile" onclick="goTo('veggies')">🥬<br/>Sayuran</div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="screen hidden" id="map">
+  <div class="topbar">
+    <button class="btn-back" onclick="back()">← Kembali</button>
+    <h3>Peta Kondisi</h3>
+  </div>
+  <img class="hero-img" src="petapartam.jpg" alt="Peta" />
+  <div class="card">
+    <b>Status Wilayah:</b>
+    <p>Risiko sedang • Akses distribusi baik • Estimasi 2–4 jam.</p>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn-sm" onclick="goTo('veggies')">Lihat Sayuran</button>
+      <button class="btn-sm btn-outline" onclick="alert('Detail peta segera hadir')">Detail Peta</button>
+    </div>
+  </div>
+</section>
+
+<!-- VEGGIES -->
+<section class="screen hidden" id="veggies">
+  <div class="topbar">
+    <button class="btn-back" onclick="back()">← Kembali</button>
+    <h3>Sayuran</h3>
+  </div>
+  <div class="item">
+    <div class="thumb">🥬</div>
+    <div>
+      <b>Selada Romaine</b><br/>
+      <small>Hidroponik • 250g • Rp 12.000</small>
+      <div class="actions">
+        <button class="btn-sm" onclick="placeOrder('Selada Romaine','beli')">Beli</button>
+        <button class="btn-sm btn-outline" onclick="placeOrder('Selada Romaine','antar')">Antar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toolbar Navigasi -->
+<div id="toolbar" class="toolbar hidden-toolbar">
+  <button id="btnPrev" class="btn-nav ghost disabled" onclick="prev()">‹ Sebelumnya</button>
+  <button class="btn-nav" onclick="goTo('home')">Beranda</button>
+  <button id="btnNext" class="btn-nav" onclick="next()">Berikutnya ›</button>
+</div>
+
+<script>
+  // 🔐 Kredensial (ubah sesuka hati)
+  const VALID_USER = "hydro";
+  const VALID_PASS = "life2025";
+
+  // ✅ Urutan layar (RENAMED: SCREEN_SEQUENCE)
+  const SCREEN_SEQUENCE = ["login","home","map","veggies"];
+  const historyStack = [];
+
+  function currentId(){ return document.querySelector(".screen:not(.hidden)")?.id || "login"; }
+
+  function updateUI(id){
+    const onLogin = (id === "login");
+    document.getElementById("toolbar").classList.toggle("hidden-toolbar", onLogin);
+    const idx = SCREEN_SEQUENCE.indexOf(id);
+    document.getElementById("btnPrev").classList.toggle("disabled", idx <= 0);
+    document.getElementById("btnNext").classList.toggle("disabled", idx >= SCREEN_SEQUENCE.length - 1);
+  }
+
+  function show(id){
+    document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    updateUI(id);
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
+  function goTo(id){
+    const cur = currentId();
+    if (cur !== id){ historyStack.push(cur); show(id); }
+  }
+
+  function back(){
+    const prevId = historyStack.pop();
+    if (prevId){ show(prevId); }
+  }
+
+  function next(){
+    const idx = SCREEN_SEQUENCE.indexOf(currentId());
+    if (idx < SCREEN_SEQUENCE.length - 1){ goTo(SCREEN_SEQUENCE[idx + 1]); }
+  }
+
+  function prev(){
+    const idx = SCREEN_SEQUENCE.indexOf(currentId());
+    if (idx > 0){ goTo(SCREEN_SEQUENCE[idx - 1]); }
+  }
+
+  // ✅ Login
+  function login(){
+    const u = document.getElementById("username").value.trim();
+    const p = document.getElementById("password").value.trim();
+    if (u === VALID_USER && p === VALID_PASS){
+      document.getElementById("hello").textContent = `Selamat datang, ${u} 👋`;
+      goTo("home");
+    } else {
+      alert("❌ Username atau password salah!");
+    }
+  }
+
+  // ✅ Fungsi order (RENAMED: placeOrder)
+  function placeOrder(item, tipe){
+    alert(`${tipe.toUpperCase()} • ${item}`);
+  }
+
+  show("login");
+</script>
+</body>
+</html>
